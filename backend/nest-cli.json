@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "assets": [
+      "**/*.hbs",
+      "**/*.gql",
+      "**/*.graphql",
+      "**/*.jpg",
+      "**/*.png",
+      "**/*.gif",
+      "**/*.svg",
+      "**/*.otf",
+      "**/*.ttf",
+      "**/*.proto",
+      {
+        "include": "../proto/*.proto",
+        "outDir": "dist/proto",
+        "watchAssets": true
+      },
+      {
+        "include": "i18n/**/*.json",
+        "outDir": "dist/src",
+        "watchAssets": true
+      }
+    ]
+  }
+} 

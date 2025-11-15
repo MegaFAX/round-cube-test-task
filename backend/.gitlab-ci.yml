@@ -1,0 +1,7 @@
+variables:
+  CI_PROJECT_NS: jettonfun
+
+include:
+  - project: '${CI_PROJECT_ROOT_NAMESPACE}/${CI_PROJECT_NS}/ci-cd'
+    ref: master
+    file: 'templates/nodejs.yml'

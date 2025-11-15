@@ -1,0 +1,86 @@
+.rounds-list-content {
+  padding: 2rem;
+}
+
+.actions {
+  margin-bottom: 2rem;
+}
+
+.create-button {
+  padding: 0.75rem 1.5rem;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.create-button:hover:not(:disabled) {
+  background: #5568d3;
+}
+
+.create-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rounds-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.round-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.round-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.round-id {
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: #667eea;
+}
+
+.round-dates {
+  margin-bottom: 1rem;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.round-status {
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 5px;
+  text-align: center;
+  font-weight: 600;
+  color: #1a1a1a;
+  border: 1px solid #e0e0e0;
+  font-size: 0.95rem;
+}
+
+.loading,
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+}
+
+.error {
+  background: #fee;
+  color: #c33;
+  padding: 1rem;
+  border-radius: 5px;
+  margin-bottom: 1rem;
+}
+

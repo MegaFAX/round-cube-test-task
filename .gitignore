@@ -1,0 +1,27 @@
+# IDE and Editor folders
+.idea/
+.vscode/
+*.sublime-workspace
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Временные файлы
+/tmp
+*.tmp
+*.bak
+
+# Локальные файлы конфигурации
+*.local.yml
+*.local.yaml
+*.local.json
+*.local.env
+*.crt
+*.key
+
+.env
+
+node_modules
+dist
+dist-ssr

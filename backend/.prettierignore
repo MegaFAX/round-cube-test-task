@@ -1,0 +1,18 @@
+# Собранный код
+dist
+build
+coverage
+
+# Зависимости
+node_modules
+
+# Файлы IDE
+.idea
+.vscode
+
+# Другие игнорируемые файлы
+*.md
+*.yml
+*.yaml
+package-lock.json
+package.json 

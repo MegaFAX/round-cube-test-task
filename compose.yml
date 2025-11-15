@@ -1,0 +1,123 @@
+networks:
+  &app-network app_network:
+    name: interview_network
+    driver: bridge
+    enable_ipv6: false
+
+x-common-template: &common-template
+  restart: always
+  volumes:
+    - /etc/localtime:/etc/localtime:ro
+  networks:
+    - *app-network
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  ulimits:
+    nofile:
+      soft: 65535000
+      hard: 65535000
+
+services:
+
+  &redis-service redis:
+    <<: *common-template
+    hostname: *redis-service
+    image: redis:alpine
+    command: redis-server --save 60 1 --loglevel warning
+    ports:
+      - "${REDIS_EXTERNAL_HOST:-127.0.0.1}:${REDIS_EXTERNAL_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: redis-cli --raw incr ping
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  &postgres-service postgres:
+    <<: *common-template
+    hostname: *postgres-service
+    image: postgres:14-alpine
+    ports:
+      - "${POSTGRES_EXTERNAL_HOST:-127.0.0.1}:${POSTGRES_EXTERNAL_PORT:-5432}:5432"
+    environment:
+      - POSTGRES_USER=${DB_USERNAME:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}
+      - POSTGRES_DB=${DB_DATABASE:-interview}
+    env_file:
+      - ./backend/.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  &backend-service backend:
+    <<: *common-template
+    hostname: *backend-service
+    build:
+      context: ./backend
+      dockerfile: .docker/backend/local/Dockerfile
+      args:
+        # Передаем ID текущего пользователя в контейнер
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+    ports:
+      - "${BACKEND_EXTERNAL_HOST:-0.0.0.0}:${BACKEND_EXTERNAL_PORT:-3000}:${PORT:-3000}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    extends:
+      file: ./backend/compose.yml
+      service: backend
+
+  &frontend-service frontend:
+    <<: *common-template
+    hostname: *frontend-service
+    build:
+      context: ./frontend
+      dockerfile: .docker/frontend/local/Dockerfile
+      args:
+        # Передаем ID текущего пользователя в контейнер
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+    ports:
+      - "${FRONTEND_EXTERNAL_HOST:-0.0.0.0}:${FRONTEND_EXTERNAL_PORT:-4200}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./frontend:/app
+    env_file:
+      - ./frontend/.env
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    extends:
+      file: ./frontend/compose.yml
+      service: frontend
+
+volumes:
+  postgres_data:
+    name: interview_postgres
+  redis_data:
+    name: interview_redis

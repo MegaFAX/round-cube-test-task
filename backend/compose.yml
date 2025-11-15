@@ -1,0 +1,13 @@
+services:
+  backend:
+    environment:
+      - NODE_ENV=development
+      - LOG_LEVEL=debug
+      - LOG_PRETTY=true
+    command: >
+      sh -c "
+        npm install --foreground-scripts=true --ignore-scripts=false --audit=false --fund=false &&
+        npm run build &&
+        npm run migration:run &&
+        npm run start:dev
+      "
